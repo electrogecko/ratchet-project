@@ -28,6 +28,7 @@ src/games/dl/code/asm/
 src/games/rac/config/*.rom
 src/games/gc/config/*.rom
 src/games/uya/config/*.rom
+src/games/uya/config/overlays/*.rom
 src/games/dl/config/*.rom
 
 src/games/rac/config/*.d
@@ -38,6 +39,10 @@ src/games/dl/config/*.d
 src/games/rac/config/*.ld
 src/games/gc/config/*.ld
 src/games/uya/config/*.ld
+src/games/uya/config/overlays/*.ld
+# ...except the hand-maintained extern address fragment. The rule above exists
+# for linker scripts Splat generates; this one is source, not a build product.
+!src/games/uya/config/overlays/level44_metropolis_externs.ld
 src/games/dl/config/*.ld
 
 src/games/rac/include/
@@ -49,3 +54,13 @@ src/games/rac/assets/
 src/games/gc/assets/
 src/games/uya/assets/
 src/games/dl/assets/
+
+# Local scratch: originals, stale generated trees, one-off helpers. Not tracked.
+scratch/
+
+# CPython bytecode caches. Derived, rebuilt on every run, and version-stamped per
+# interpreter. Running src/games/uya/config/overlays/verify_level44_metropolis.py
+# creates one next to the script and dirties the tree. No .pyc is tracked here, so
+# this rule takes effect immediately.
+__pycache__/
+*.pyc

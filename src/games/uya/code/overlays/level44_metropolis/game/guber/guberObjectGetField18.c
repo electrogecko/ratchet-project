@@ -1,0 +1,1 @@
+int guberObjectGetField18_Metropolis(int *p) { return *(int*)(p + 0x18/4); }

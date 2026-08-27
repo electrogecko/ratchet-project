@@ -27,21 +27,26 @@ def preprocess_line(line, local_internal_funcs=False):
 
     comment, insn = line.split("*/", 1)
     stripped_insn = insn.lstrip()
-    if not stripped_insn.startswith("v") or (
-        "ACC," not in stripped_insn
-        and "Q" not in stripped_insn
-        and "R" not in stripped_insn
-        and "I" not in stripped_insn
-    ):
+    is_vu_raw = stripped_insn.startswith("v") and (
+        "ACC," in stripped_insn
+        or "Q" in stripped_insn
+        or "R" in stripped_insn
+        or "I" in stripped_insn
+    )
+    # The R5900 stores sqrt.s's source in ft with fs fixed to zero. GNU's
+    # MIPS assembler accepts the readable two-operand spelling but puts the
+    # source in the conventional fs field, changing the instruction word.
+    is_r5900_sqrt = re.match(r"sqrt\.s\s", stripped_insn) is not None
+    if not is_vu_raw and not is_r5900_sqrt:
         return line
 
     words = comment.replace("/*", " ").split()
     if not words:
         return line
 
-    # binutils' mips assembler does not accept some PS2 VU accumulator
-    # operand spellings emitted by splat. The disassembly comment has the
-    # original little-endian instruction bytes, so emit those directly.
+    # Binutils cannot faithfully assemble these PS2 spellings. The disassembly
+    # comment has the original little-endian instruction bytes, so emit those
+    # directly while leaving the generated source readable.
     indent = line[: len(line) - len(line.lstrip())]
     return f"{indent}{bytes_directive(words[-1])}\n"
 

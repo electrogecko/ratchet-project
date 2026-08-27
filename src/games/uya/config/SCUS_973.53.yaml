@@ -151,7 +151,7 @@ segments:
     subsegments:
       - [0x2F3000, data, legal.data/2F3000] # legal.data
 
-  - name: mc1.data
+  - name: mc2.data
     type: code
     start: 0x2F9380
     vram: 0x01806380
@@ -167,5 +167,5 @@ segments:
     bss_size: 0x0
     subalign: null
     subsegments:
-      - [0x328780, data, mc1.data/328780] # mc1.data
+      - [0x328780, data, mc2.data/328780] # mc1.data
   - [0x35CA98]
