@@ -1,1 +1,8 @@
-int weaponPickupHasQueuedPlayerTakeEvent_Metropolis(void *a0) { return guberEventFindQueuedForMoby_Metropolis(a0, 1, 0) != 0; }
+/* shelf-compile-profile: shared */
+#include "uya_overlay_types.h"
+
+extern void *guberEventFindQueuedForMoby_Metropolis(void *moby, int eventType, void *param);
+
+int weaponPickupHasQueuedPlayerTakeEvent_Metropolis(void *moby) {
+    return guberEventFindQueuedForMoby_Metropolis(moby, 1, 0) != 0;
+}

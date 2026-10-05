@@ -59,7 +59,7 @@ extern void levelStreamQueuePop_Metropolis(
 extern int levelStreamNormalizeLevelIndex_Metropolis(int levelIndex);
 extern void func_0x0013a9d8(void *callback);
 extern void func_0x001331a0(int a, int b);
-extern void gfxClearTerrainRenderBuckets_Metropolis(void);
+extern void ResetTieLightingCache_Metropolis(void);
 extern void gfxResetFrameDmaDoubleBuffer_Metropolis(void);
 extern int vaModeRequestChange_Metropolis(
     int mode, int push, int argA, int argB, unsigned char *ackFlag);
@@ -218,7 +218,7 @@ int modeUpdateLevelStream_Metropolis(void)
     func_0x00194b28(0);
     func_0x0013a9d8((void *)0x00194F40);
     func_0x001331a0(0, 0);
-    gfxClearTerrainRenderBuckets_Metropolis();
+    ResetTieLightingCache_Metropolis();
     g_modeLevelStreamPostState_Metropolis = 0;
     gfxResetFrameDmaDoubleBuffer_Metropolis();
 

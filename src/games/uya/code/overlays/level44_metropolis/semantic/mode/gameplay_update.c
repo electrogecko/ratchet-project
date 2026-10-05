@@ -54,7 +54,7 @@ extern void vaUpdateParts_Metropolis(void);
 extern void cameraUpdateAllPlayersAndDefaultView_Metropolis(void);
 extern void soundUpdateListenerAndBackend_Metropolis(void);
 extern void soundUpdateAllHandles_Metropolis(void);
-extern void materialOverrideUpdateActiveSlots_Metropolis(void);
+extern void UpdatePointLights_Metropolis(void);
 extern void mobyUpdatePlayerPathDirectionGlobals_Metropolis(void);
 extern void hudNotifyUpdateSlots_Metropolis(int enabled);
 extern void uiRunHudUpdateCallbacks_Metropolis(void);
@@ -196,7 +196,7 @@ void modeUpdateGameplay_Metropolis(void)
     else if (g_modeHudUpdatesEnabled_Metropolis != 0)
         soundUpdateAllHandles_Metropolis();
 
-    materialOverrideUpdateActiveSlots_Metropolis();
+    UpdatePointLights_Metropolis();
     mobyUpdatePlayerPathDirectionGlobals_Metropolis();
     if (g_modeHudUpdatesEnabled_Metropolis != 0) {
         hudNotifyUpdateSlots_Metropolis(1);

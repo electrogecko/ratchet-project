@@ -12,7 +12,7 @@ extern void func_0x001264e0(int mode);
 extern void func_0x0013ae38(unsigned int *channel, unsigned int *source);
 extern void gfxWaitFrameDmaMask_Metropolis(unsigned int mask);
 extern void gfxSwapFrameDmaBuffer_Metropolis(void);
-extern void gfxClearTerrainRenderBuckets_Metropolis(void);
+extern void ResetTieLightingCache_Metropolis(void);
 
 /* gfxFlushFrameDmaBuffer  72 instructions
  * contract : () -> void; terminates/submits the active frame DMA buffer or abandons an overflowing secondary buffer
@@ -48,6 +48,6 @@ void gfxFlushFrameDmaBuffer_Metropolis(void)
         }
     } else {
         g_gfxFrameDmaBusyMask_Metropolis = 0;
-        gfxClearTerrainRenderBuckets_Metropolis();
+        ResetTieLightingCache_Metropolis();
     }
 }

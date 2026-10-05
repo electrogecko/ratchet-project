@@ -1573,6 +1573,7 @@ t_194be8      = 0x00194BE8;
 t_194cf8      = 0x00194CF8;
 t_194e30      = 0x00194E30;
 g_1a5990arr   = 0x001A5990;
+g_family2LocalOwnerHost_Metropolis = 0x001A5E58;
 g_arr_18976   = 0x001D7E90;
 __gp_arr_e5f8 = 0x001DAEA8;
 g_arr_6664    = 0x001DAEA8;   /* same address as __gp_arr_e5f8, by design */
@@ -1604,3 +1605,105 @@ g_25b794      = 0x0025B794;
 g_2c1ba0      = 0x002C1BA0;
 g_34f4ec      = 0x0034F4EC;
 g_39d9c0      = 0x0039D9C0;
+guiAnimBehaviorVtable_Metropolis = 0x00245408;
+guiBehaviorHeaderVtable_Metropolis = 0x00245358;
+uiRadarImageProviderVtable_Metropolis = 0x002439a8;
+uiStreamingHudImageProviderVtable_Metropolis = 0x002439c8;
+
+/* Verified data and cross-executable externs */
+g_family2ActiveActorTargetTable_Metropolis = 0x0033F950;
+g_holoshieldPlayerSlots_Metropolis = 0x002BF000;
+g_mobyPoseBufferBackup = 0x0026DA40;
+g_mode4PageCarouselDelayTicks_Metropolis = 0x002588EC;
+g_modeMainState_Metropolis = 0x0025B740;
+g_playerCameraBlocks = 0x0024A040;
+func_194C78 = 0x00194C78;
+
+/* Extracted retail ROM GP-relative and BSS symbols */
+fontColorEscapeEnabled_Metropolis                = 0x001D711A; /* D_001D711A */
+func_0x00193680                                  = 0x00193680; /* subroutine */
+func_0x00193f40                                  = 0x00193F40; /* subroutine */
+g_frameCatchupState_Metropolis                   = 0x001D6330; /* D_001D6330 */
+g_guberEventActiveHead                           = 0x001DAAE4; /* D_001DAAE4 */
+g_guberEventFreeHead                             = 0x001DAAE0; /* D_001DAAE0 */
+g_guiWideLayoutScaleMode                         = 0x001DD9C0; /* D_001DD9C0 */
+g_guiWideScaleFlag                               = 0x001D99B0; /* D_001D99B0 */
+g_levelLoadedSceneId_Metropolis                  = 0x001DA138; /* D_001DA138 */
+g_levelLoadingFadeScalar_Metropolis              = 0x001DA140; /* D_001DA140 */
+g_levelPreviousSceneId_Metropolis                = 0x001DA13C; /* D_001DA13C */
+g_mode8SharedMeterValue_Metropolis               = 0x001DD970; /* D_001DD970 */
+g_modeChangeDelay                                = 0x001D7CCC; /* D_001D7CCC */
+g_modeCooldown                                   = 0x001D7CC8; /* D_001D7CC8 */
+g_modeOverlayInternalState_Metropolis            = 0x001D7190; /* D_001D7190 */
+g_modeOverlayPendingRequest_Metropolis           = 0x001DCC68; /* D_001DCC68 */
+g_modeOverlayPromptFlags_Metropolis              = 0x001D4CEC; /* D_001D4CEC */
+g_modeOverlayQueuedReturnMode_Metropolis         = 0x001D7950; /* D_001D7950 */
+g_modeOverlayReturnMode_Metropolis               = 0x001D5D30; /* D_001D5D30 */
+g_pauseMenuReturnAcceptMask_Metropolis           = 0x001D8554; /* D_001D8554 */
+g_pauseMenuReturnCancelMask_Metropolis           = 0x001D8558; /* D_001D8558 */
+g_pauseMenuReturnGateReady_Metropolis            = 0x001D853C; /* D_001D853C */
+g_pauseMenuReturnLeftBound_Metropolis            = 0x001D855C; /* D_001D855C */
+g_pauseMenuReturnResult_Metropolis               = 0x001D8540; /* D_001D8540 */
+g_pauseMenuReturnRightBound_Metropolis           = 0x001D8560; /* D_001D8560 */
+g_pendingPauseControlsReturn_Metropolis          = 0x001D8564; /* D_001D8564 */
+g_renderFramePassFlags_Metropolis                = 0x001DC7B4; /* D_001DC7B4 */
+g_renderModeOverlayFadeRequested_Metropolis      = 0x001D746C; /* D_001D746C */
+g_uiMatchTimerHudActive_Metropolis               = 0x001D826D; /* D_001D826D */
+g_uiModeChangePromptAction_Metropolis            = 0x001D8290; /* D_001D8290 */
+g_uiModeChangePromptPhase_Metropolis             = 0x001D8294; /* D_001D8294 */
+g_uiNormalizedScreenScale_Metropolis             = 0x001DA538; /* D_001DA538 */
+g_uiPlayerRosterHudActive_Metropolis             = 0x001D81D4; /* D_001D81D4 */
+g_uiRadarHudActive_Metropolis                    = 0x001D8194; /* D_001D8194 */
+g_uiRadarInsetHudActive_Metropolis               = 0x001D81BC; /* D_001D81BC */
+g_uiScreenHeight_Metropolis                      = 0x001DA52C; /* D_001DA52C */
+g_uiScreenWidth_Metropolis                       = 0x001DA528; /* D_001DA528 */
+g_uiTeamStatusHudActive_Metropolis               = 0x001D7EDC; /* D_001D7EDC */
+vehicleChildPoolCount_Metropolis                 = 0x001DAAE8; /* D_001DAAE8 */
+g_playerTable                            = 0x002F77C0;
+g_mode8Slots                             = 0x002C0BA0;
+g_uiCurrentFontLineHeight                = 0x001DA548; /* D_001DA548 */
+
+D_333EC0 = 0x333EC0;
+
+D_33FCB8 = 0x0033FCB8;
+
+D_001A46A8 = 0x001A46A8;
+
+D_246449 = 0x00246449;
+D_24644A = 0x0024644A;
+D_1DABB8 = 0x001DABB8;
+D_246488 = 0x00246488;
+
+/* Batch 32 data and function externs */
+D_25B740                                         = 0x0025B740;
+g_vehicleShot15a5DrawDescriptor                  = 0x002412AC;
+g_mobyAnimBlendOwner                             = 0x00248540;
+g_mobyAnimBlendAux                               = 0x00248580;
+streamLockDestroy                                = 0x00126270;
+g_family2DeferredCreateSlots_Metropolis          = 0x00338150;
+g_family2ObjectTable_Metropolis                  = 0x00337360;
+g_family2ObjectClassCallbackTable_Metropolis     = 0x003380B0;
+g_family2CurrentTick_Metropolis                  = 0x001A5F78;
+vehicleWeaponNetEventActiveList_Metropolis       = 0x002495FC;
+
+/* Batch 33 promotions: discovered global symbols and runtime functions */
+D_262A80 = 0x00262A80;
+D_262B80 = 0x00262B80;
+g_assetTransferStateBlock_Metropolis = 0x002257E0;
+g_effect18dfVisualRecords = 0x00386640;
+g_miniRocketAnimatedDrawDescriptors_Metropolis = 0x00386B20;
+g_mode8HoloshieldPlayerSlots_Metropolis = 0x002BF000;
+g_modeCurrentGameplayMode_Metropolis = 0x002412A8;
+g_modeOverlayCurrentStreamState_Metropolis = 0x00242A90;
+g_partTexFrameTable = 0x00292FDC;
+g_playerSoundBlocks = 0x00249A80;
+g_uiLegacyRosterPrimaryRequest_Metropolis = 0x00248A90;
+g_uiLegacyRosterSecondaryRequest_Metropolis = 0x00248A98;
+g_uiPlayerGroupRecords_Metropolis = 0x003A18A0;
+g_uiPlayerRosterPrimaryRequest_Metropolis = 0x00250000;
+g_uiPlayerRosterSecondaryRequest_Metropolis = 0x00250000;
+streamDiscReadStart_Metropolis = 0x00194A60;
+streamLockAcquire = 0x001262A0;
+streamLockRelease = 0x00126280;
+streamReaderBaseConstruct = 0x00142728;
+streamReaderSetCallback = 0x00143388;

@@ -12,7 +12,7 @@ void func_004AF3A8(void)
 {
 }
 
-void func_004C4048(void)
+void func_004C4048(void *a0, void *a1)
 {
 }
 

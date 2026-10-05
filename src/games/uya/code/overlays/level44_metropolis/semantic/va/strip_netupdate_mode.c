@@ -23,7 +23,7 @@ extern void modeOverlayExitToGameplay_Metropolis(void);
 extern void vaExitMode7OverlayFreeze_Metropolis(void);
 extern void vaEnterMode7OverlayFreeze_Metropolis(void *payload, int arg);
 extern void renderStepBlackFadeFrames_Metropolis(int frames);
-extern void gfxClearTerrainRenderBuckets_Metropolis(void);
+extern void ResetTieLightingCache_Metropolis(void);
 extern void vaModeSetPostChangeCooldown_Metropolis(int frames);
 extern void modeRequestLevelStreamByIndex_Metropolis(int index);
 extern void modeOverlayEnterState_Metropolis(int a, int b);
@@ -305,7 +305,7 @@ void vaModeApplyPendingChange_Metropolis(void)
             case 0x11:
                 *(int *)0x242A94 = *g_activePlayerCount - 1;
                 renderStepBlackFadeFrames_Metropolis(2);
-                gfxClearTerrainRenderBuckets_Metropolis();
+                ResetTieLightingCache_Metropolis();
                 break;
             default: break;
             }

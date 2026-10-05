@@ -80,13 +80,13 @@ static void clearTerrainBucketRange(unsigned char *record, unsigned char *end)
     }
 }
 
-/* gfxClearTerrainRenderBuckets  81 instructions
- * contract : () -> void; resets global and per-player terrain build state and clears active 0x20-byte bucket spans
+/* ResetTieLightingCache  81 instructions
+ * contract : () -> void; resets global/per-player TIE lighting-cache state and active 0x20-byte cache records
  * confidence: high -- source/cursor publication, three counters, player-count gates, arrays, strides, and fields are proven
  * matchable: YES -- mechanical: no Task 24 compiler-barrier class detected; evidence: Result summary
  * risks    : bucket bounds and player count are trusted; a count above four overruns all six fixed arrays
  */
-void gfxClearTerrainRenderBuckets_Metropolis(void)
+void ResetTieLightingCache_Metropolis(void)
 {
     int playerCount;
     int i;

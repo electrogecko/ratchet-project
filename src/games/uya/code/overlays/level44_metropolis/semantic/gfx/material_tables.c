@@ -1,4 +1,4 @@
-/* World/terrain material patching, removal, and terrain-instance color propagation (Task 13, semantic reconstruction -- not linked). */
+/* Material register patching, point-light detachment, and TIE color propagation (Task 13, semantic reconstruction -- not linked). */
 #include "uya_overlay_types.h"
 
 extern int g_gfxWorldRootIndices_Metropolis[];                           /* 0x2b4c60 */
@@ -83,22 +83,22 @@ void gfxPatchTerrainMaterialRegs_Metropolis(void)
     }
 }
 
-static unsigned short removePackedMaterialSlot(unsigned short slots, unsigned int materialSlot)
+static unsigned short removePackedPointLightSlot(unsigned short slots, unsigned int lightSlot)
 {
     unsigned int value = slots;
-    if ((value & 0x000F) == materialSlot)
+    if ((value & 0x000F) == lightSlot)
         return (slots >> 4) | 0xF000;
-    if ((value & 0x00F0) == materialSlot << 4)
+    if ((value & 0x00F0) == lightSlot << 4)
         return (slots >> 4 & 0x0FF0) | (value & 0x000F) | 0xF000;
-    if ((value & 0x0F00) == materialSlot << 8)
+    if ((value & 0x0F00) == lightSlot << 8)
         return (slots >> 4 & 0x0F00) | (value & 0x00FF) | 0xF000;
-    if ((value & 0xF000) == materialSlot << 12)
+    if ((value & 0xF000) == lightSlot << 12)
         return value | 0xF000;
     return slots;
 }
 
-static void removeMaterialFromBuckets(
-    unsigned short *begin, unsigned short *end, unsigned int materialSlot,
+static void removePointLightFromObjects(
+    unsigned short *begin, unsigned short *end, unsigned int lightSlot,
     int recordBase, int stride, int slotsOffset, int emptyFlagOffset, int orEmptyFlag)
 {
     for (;;) {
@@ -110,9 +110,9 @@ static void removeMaterialFromBuckets(
         ++begin;
         record = (unsigned char *)(recordBase + index * stride);
         oldSlots = *(unsigned short *)(record + slotsOffset);
-        newSlots = removePackedMaterialSlot(oldSlots, materialSlot);
+        newSlots = removePackedPointLightSlot(oldSlots, lightSlot);
         if (newSlots != oldSlots ||
-            ((oldSlots & 0xF000) == materialSlot << 12)) {
+            ((oldSlots & 0xF000) == lightSlot << 12)) {
             *(unsigned short *)(record + slotsOffset) = newSlots;
             if (newSlots == 0xFFFF) {
                 if (orEmptyFlag) record[emptyFlagOffset] |= 1;
@@ -122,42 +122,42 @@ static void removeMaterialFromBuckets(
     }
 }
 
-/* gfxRemoveMaterialFromWorldBuckets  66 instructions
- * contract : (begin,end,slot) -> void; removes the first matching nibble from each referenced world bucket
+/* ShrubDetachPointLight  66 instructions
+ * contract : (begin,end,slot) -> void; removes a light-slot nibble from each shrub (+0x1e mask, +0x1b dirty)
  * confidence: high -- preload-before-end-test, 0x20 stride, offsets, four priority cases, compaction, and empty flag are proven
  * matchable: NO -- mechanical retail classes: trapping-arithmetic:add,trapping-arithmetic:addi; evidence: Trapping arithmetic — NO
  * risks    : ranges, indices, and slot are unchecked; only the first matching occurrence is removed
  */
-void gfxRemoveMaterialFromWorldBuckets_Metropolis(
+void ShrubDetachPointLight_Metropolis(
     unsigned short *begin, unsigned short *end, unsigned int slot)
 {
-    removeMaterialFromBuckets(begin, end, slot, g_gfxWorldBucketBase_Metropolis,
+    removePointLightFromObjects(begin, end, slot, g_gfxWorldBucketBase_Metropolis,
                               0x20, 0x1E, 0x1B, 0);
 }
 
-/* gfxRemoveMaterialFromTerrainBuckets  66 instructions
- * contract : (begin,end,slot) -> void; removes the first matching nibble from each referenced terrain bucket
+/* TfragDetachPointLight  66 instructions
+ * contract : (begin,end,slot) -> void; removes a light-slot nibble from each tfrag (+0x36 mask, +0x35 dirty)
  * confidence: high -- preload-before-end-test, 0x40 stride, offsets, four priority cases, compaction, and empty flag are proven
  * matchable: NO -- mechanical retail classes: trapping-arithmetic:add,trapping-arithmetic:addi; evidence: Trapping arithmetic — NO
  * risks    : ranges, indices, and slot are unchecked; only the first matching occurrence is removed
  */
-void gfxRemoveMaterialFromTerrainBuckets_Metropolis(
+void TfragDetachPointLight_Metropolis(
     unsigned short *begin, unsigned short *end, unsigned int slot)
 {
-    removeMaterialFromBuckets(begin, end, slot, g_gfxTerrainBucketBase_Metropolis,
+    removePointLightFromObjects(begin, end, slot, g_gfxTerrainBucketBase_Metropolis,
                               0x40, 0x36, 0x35, 0);
 }
 
-/* gfxRemoveMaterialFromTerrainInstanceBuckets  66 instructions
- * contract : (begin,end,slot) -> void; removes the first matching nibble and marks empty instance buckets
+/* TieDetachPointLight  66 instructions
+ * contract : (begin,end,slot) -> void; removes a TIE light-slot nibble (+0x1a mask, +0x1e dirty bit 0)
  * confidence: high -- preload-before-end-test, 0x20 stride, offsets, priority/compaction, and OR flag are proven
  * matchable: NO -- mechanical retail classes: trapping-arithmetic:add,trapping-arithmetic:addi; evidence: Trapping arithmetic — NO
  * risks    : ranges, indices, and slot are unchecked; only the first matching occurrence is removed
  */
-void gfxRemoveMaterialFromTerrainInstanceBuckets_Metropolis(
+void TieDetachPointLight_Metropolis(
     unsigned short *begin, unsigned short *end, unsigned int slot)
 {
-    removeMaterialFromBuckets(begin, end, slot, g_gfxTerrainInstanceBucketBase_Metropolis,
+    removePointLightFromObjects(begin, end, slot, g_gfxTerrainInstanceBucketBase_Metropolis,
                               0x20, 0x1A, 0x1E, 1);
 }
 

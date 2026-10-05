@@ -1,48 +1,48 @@
-/* Material-override slot allocation, refresh, and bucket bookkeeping
+/* Point-light allocation, refresh, and geometry membership bookkeeping
  * (Task 13, semantic reconstruction -- not linked). */
 #include "uya_overlay_types.h"
 
-typedef struct MaterialOverrideVec4 {
+typedef struct PointLightVec4 {
     float x;
     float y;
     float z;
     float w;
-} MaterialOverrideVec4;
+} PointLightVec4;
 
-typedef struct MaterialOverridePayload {
+typedef struct PointLightPayload {
     float red;
     float green;
     float blue;
-    float scalar;
-    MaterialOverrideVec4 sphere;
-} MaterialOverridePayload;
+    float scalar; /* opaque fourth payload lane; not radius */
+    PointLightVec4 sphere;
+} PointLightPayload;
 
-typedef struct MaterialOverrideMeta {
-    short terrainInstanceStart;
-    short terrainInstanceCount;
-    short worldStart;
-    short worldCount;
-    short terrainStart;
-    short terrainCount;
-    short *bucketList;
+typedef struct PointLightMeta {
+    short tieStart;
+    short tieCount;
+    short shrubStart;
+    short shrubCount;
+    short tfragStart;
+    short tfragCount;
+    short *objectIndexList;
     int state;
     unsigned char reserved[0x0c];
-    MaterialOverrideVec4 appliedSphere;
-} MaterialOverrideMeta;
+    PointLightVec4 appliedSphere;
+} PointLightMeta;
 
-typedef char material_override_payload_is_0x20[
-    (sizeof(MaterialOverridePayload) == 0x20) ? 1 : -1];
-typedef char material_override_meta_is_0x30[
-    (sizeof(MaterialOverrideMeta) == 0x30) ? 1 : -1];
+typedef char point_light_payload_is_0x20[
+    (sizeof(PointLightPayload) == 0x20) ? 1 : -1];
+typedef char point_light_meta_is_0x30[
+    (sizeof(PointLightMeta) == 0x30) ? 1 : -1];
 
 extern unsigned char D_262A80[];
 extern unsigned char D_262B80[];
 extern unsigned char D_262D00[];
 extern int *D_2412A0;
-extern MaterialOverrideVec4 D_242E50;
+extern PointLightVec4 D_242E50;
 extern float D_249FD8;
-extern MaterialOverrideVec4 D_2629C0;
-extern MaterialOverrideVec4 D_2629D0;
+extern PointLightVec4 D_2629C0;
+extern PointLightVec4 D_2629D0;
 extern int D_249064;
 extern int D_2490B8[];
 
@@ -51,27 +51,27 @@ extern float angleAddWrapPi_Metropolis(float angle, float add);
 extern float vaFastCosf_Metropolis(float angle);
 extern float vaFastSinf_Metropolis(float angle);
 extern float vecDistance_Metropolis(
-    const MaterialOverrideVec4 *lhs,
-    const MaterialOverrideVec4 *rhs);
-extern void materialOverrideApplySlotBuckets_Metropolis(int slot);
-extern void materialOverrideReapplySlotBuckets_Metropolis(int slot);
+    const PointLightVec4 *lhs,
+    const PointLightVec4 *rhs);
+extern void AttachPointLight_Metropolis(int slot);
+extern void ReattachPointLight_Metropolis(int slot);
 
 /* These three VU-assisted builders consume the sphere through $a3.  Ghidra
  * omitted that fourth argument because the routines load it with lqc2. */
-extern short *metropolisRecoveredDirectCall_004bf670(
-    short *cursor, short *end, int slot, const MaterialOverrideVec4 *sphere);
-extern short *metropolisRecoveredDirectCall_004b4620(
-    short *cursor, short *end, int slot, const MaterialOverrideVec4 *sphere);
-extern short *metropolisRecoveredDirectCall_004ba300(
-    short *cursor, short *end, int slot, const MaterialOverrideVec4 *sphere);
-extern void gfxRemoveMaterialFromTerrainInstanceBuckets_Metropolis(
+extern short *TieAttachPointLight_Metropolis(
+    short *cursor, short *end, int slot, const PointLightVec4 *sphere);
+extern short *ShrubAttachPointLight_Metropolis(
+    short *cursor, short *end, int slot, const PointLightVec4 *sphere);
+extern short *TfragAttachPointLight_Metropolis(
+    short *cursor, short *end, int slot, const PointLightVec4 *sphere);
+extern void TieDetachPointLight_Metropolis(
     short *begin, short *end, int slot);
-extern void gfxRemoveMaterialFromWorldBuckets_Metropolis(
+extern void ShrubDetachPointLight_Metropolis(
     short *begin, short *end, int slot);
-extern void gfxRemoveMaterialFromTerrainBuckets_Metropolis(
+extern void TfragDetachPointLight_Metropolis(
     short *begin, short *end, int slot);
 
-/* materialOverrideAllocPackedColorSlot_Metropolis  78 instructions
+/* CreatePointLightPacked_Metropolis  78 instructions
  * contract : reserve the first inactive single-player slot and decode packed
  *            RGB bytes into the engine's 1/128 color scale
  * confidence: high
@@ -79,19 +79,19 @@ extern void gfxRemoveMaterialFromTerrainBuckets_Metropolis(
  * risks    : the high packed byte is intentionally ignored; 255 maps to
  *            1.9921875 rather than 1.0
  *
- * ## ALLOCATES ONE PACKED-COLOR MATERIAL OVERRIDE SLOT
+ * ## ALLOCATES ONE POINT LIGHT FROM LOW-BYTE-RED PACKED COLOR
  */
-int materialOverrideAllocPackedColorSlot_Metropolis(
+int CreatePointLightPacked_Metropolis(
     float radius,
     float scalar,
-    const MaterialOverrideVec4 *position,
+    const PointLightVec4 *position,
     unsigned int packedColor)
 {
-    MaterialOverridePayload *payloads =
-        (MaterialOverridePayload *)D_262A80;
-    MaterialOverrideMeta *metadata = (MaterialOverrideMeta *)D_262B80;
-    MaterialOverridePayload *payload;
-    MaterialOverrideMeta *meta;
+    PointLightPayload *payloads =
+        (PointLightPayload *)D_262A80;
+    PointLightMeta *metadata = (PointLightMeta *)D_262B80;
+    PointLightPayload *payload;
+    PointLightMeta *meta;
     int slot;
 
     if (*D_2412A0 >= 2)
@@ -113,31 +113,31 @@ int materialOverrideAllocPackedColorSlot_Metropolis(
     meta = &metadata[slot];
     memClearBlock16_Metropolis(meta, 0x30);
     meta->state = 1;
-    meta->bucketList = (short *)(D_262D00 + slot * 0x400);
+    meta->objectIndexList = (short *)(D_262D00 + slot * 0x400);
     return slot;
 }
 
-/* materialOverrideAllocFloatColorSlot_Metropolis  59 instructions
+/* CreatePointLightFloat_Metropolis  59 instructions
  * contract : reserve the first inactive single-player slot and retain the
  *            three already-scaled float color lanes
  * confidence: high
  * matchable: YES -- mechanical: no Task 24 compiler-barrier class detected; evidence: Result summary
  *
- * ## ALLOCATES ONE FLOAT-COLOR MATERIAL OVERRIDE SLOT
+ * ## ALLOCATES ONE POINT LIGHT FROM FLOAT COLOR LANES
  */
-int materialOverrideAllocFloatColorSlot_Metropolis(
+int CreatePointLightFloat_Metropolis(
     float radius,
     float scalar,
     float red,
     float green,
     float blue,
-    const MaterialOverrideVec4 *position)
+    const PointLightVec4 *position)
 {
-    MaterialOverridePayload *payloads =
-        (MaterialOverridePayload *)D_262A80;
-    MaterialOverrideMeta *metadata = (MaterialOverrideMeta *)D_262B80;
-    MaterialOverridePayload *payload;
-    MaterialOverrideMeta *meta;
+    PointLightPayload *payloads =
+        (PointLightPayload *)D_262A80;
+    PointLightMeta *metadata = (PointLightMeta *)D_262B80;
+    PointLightPayload *payload;
+    PointLightMeta *meta;
     int slot;
 
     if (*D_2412A0 >= 2)
@@ -159,11 +159,11 @@ int materialOverrideAllocFloatColorSlot_Metropolis(
     meta = &metadata[slot];
     memClearBlock16_Metropolis(meta, 0x30);
     meta->state = 1;
-    meta->bucketList = (short *)(D_262D00 + slot * 0x400);
+    meta->objectIndexList = (short *)(D_262D00 + slot * 0x400);
     return slot;
 }
 
-/* materialOverrideUpdateActiveSlots_Metropolis  102 instructions
+/* UpdatePointLights_Metropolis  102 instructions
  * contract : refresh the global lighting vectors and rebuild active slots
  *            after their sphere moves by more than one unit in position or
  *            radius
@@ -172,13 +172,13 @@ int materialOverrideAllocFloatColorSlot_Metropolis(
  * risks    : vecDistance at 0x452068 tests xyz only; radius is the sphere's w
  *            lane and is checked separately
  *
- * ## UPDATES LIGHTING AND REBUILDS MOVED MATERIAL OVERRIDE SPHERES
+ * ## UPDATES LIGHTING AND REBUILDS CHANGED POINT-LIGHT MEMBERSHIP
  */
-void materialOverrideUpdateActiveSlots_Metropolis(void)
+void UpdatePointLights_Metropolis(void)
 {
-    MaterialOverridePayload *payloads =
-        (MaterialOverridePayload *)D_262A80;
-    MaterialOverrideMeta *metadata = (MaterialOverrideMeta *)D_262B80;
+    PointLightPayload *payloads =
+        (PointLightPayload *)D_262A80;
+    PointLightMeta *metadata = (PointLightMeta *)D_262B80;
     float angle;
     int slot;
 
@@ -190,8 +190,8 @@ void materialOverrideUpdateActiveSlots_Metropolis(void)
     D_2629D0.w = 0.0f;
 
     for (slot = 0; slot < 8; ++slot) {
-        MaterialOverridePayload *payload = &payloads[slot];
-        MaterialOverrideMeta *meta = &metadata[slot];
+        PointLightPayload *payload = &payloads[slot];
+        PointLightMeta *meta = &metadata[slot];
         float radiusDelta;
 
         if (meta->state == 0)
@@ -204,16 +204,16 @@ void materialOverrideUpdateActiveSlots_Metropolis(void)
 
         meta->appliedSphere = payload->sphere;
         if (meta->state == 1) {
-            materialOverrideApplySlotBuckets_Metropolis(slot);
+            AttachPointLight_Metropolis(slot);
             meta->state = 2;
         } else if (meta->state == 2) {
-            materialOverrideReapplySlotBuckets_Metropolis(slot);
+            ReattachPointLight_Metropolis(slot);
         }
     }
 }
 
-/* materialOverrideApplySlotBuckets_Metropolis  116 instructions
- * contract : append the terrain-instance, world, and terrain bucket indices
+/* AttachPointLight_Metropolis  116 instructions
+ * contract : append the TIE, shrub, and tfrag object indices
  *            intersecting a slot sphere to its fixed 0x400-byte list and
  *            record each contiguous span
  * confidence: high
@@ -221,30 +221,30 @@ void materialOverrideUpdateActiveSlots_Metropolis(void)
  * risks    : each later builder is skipped once a prior builder fills the
  *            list; existing later-span metadata is then left untouched
  *
- * ## APPLIES ONE SLOT TO THREE MATERIAL BUCKET DOMAINS
+ * ## ATTACHES ONE POINT LIGHT TO THREE GEOMETRY FAMILIES
  */
-void materialOverrideApplySlotBuckets_Metropolis(int slot)
+void AttachPointLight_Metropolis(int slot)
 {
-    MaterialOverridePayload *payload =
-        &((MaterialOverridePayload *)D_262A80)[slot];
-    MaterialOverrideMeta *meta = &((MaterialOverrideMeta *)D_262B80)[slot];
-    short *cursor = meta->bucketList;
+    PointLightPayload *payload =
+        &((PointLightPayload *)D_262A80)[slot];
+    PointLightMeta *meta = &((PointLightMeta *)D_262B80)[slot];
+    short *cursor = meta->objectIndexList;
     short *end = cursor + 0x200;
     int view;
 
     if (cursor >= end)
         return;
 
-    meta->terrainInstanceStart = 0;
-    cursor = metropolisRecoveredDirectCall_004bf670(
+    meta->tieStart = 0;
+    cursor = TieAttachPointLight_Metropolis(
         cursor, end, slot, &payload->sphere);
-    meta->terrainInstanceCount = (short)(cursor - meta->bucketList);
+    meta->tieCount = (short)(cursor - meta->objectIndexList);
 
     for (view = 1; view < *D_2412A0; ++view) {
-        short *bucket = meta->bucketList + meta->terrainInstanceStart;
+        short *bucket = meta->objectIndexList + meta->tieStart;
         int item;
 
-        for (item = 0; item < meta->terrainInstanceCount; ++item) {
+        for (item = 0; item < meta->tieCount; ++item) {
             int bucketOffset = bucket[item] * 0x20;
             *(unsigned short *)(D_2490B8[view] + bucketOffset + 0x1a) =
                 *(unsigned short *)(D_249064 + bucketOffset + 0x1a);
@@ -254,69 +254,69 @@ void materialOverrideApplySlotBuckets_Metropolis(int slot)
     if (cursor >= end)
         return;
 
-    meta->worldStart = (short)(cursor - meta->bucketList);
-    cursor = metropolisRecoveredDirectCall_004b4620(
+    meta->shrubStart = (short)(cursor - meta->objectIndexList);
+    cursor = ShrubAttachPointLight_Metropolis(
         cursor, end, slot, &payload->sphere);
-    meta->worldCount =
-        (short)((cursor - meta->bucketList) - meta->worldStart);
+    meta->shrubCount =
+        (short)((cursor - meta->objectIndexList) - meta->shrubStart);
 
     if (cursor >= end)
         return;
 
-    meta->terrainStart = (short)(cursor - meta->bucketList);
-    cursor = metropolisRecoveredDirectCall_004ba300(
+    meta->tfragStart = (short)(cursor - meta->objectIndexList);
+    cursor = TfragAttachPointLight_Metropolis(
         cursor, end, slot, &payload->sphere);
-    meta->terrainCount =
-        (short)((cursor - meta->bucketList) - meta->terrainStart);
+    meta->tfragCount =
+        (short)((cursor - meta->objectIndexList) - meta->tfragStart);
 }
 
-/* materialOverrideFlushPendingBuckets_Metropolis  93 instructions
- * contract : remove a slot nibble from every recorded bucket, restore each
- *            split-screen terrain-instance mask from view zero, and clear all
+/* DetachPointLight_Metropolis  93 instructions
+ * contract : remove a light-slot nibble from each recorded object, copy each
+ *            split-screen TIE mask from view zero, and clear all
  *            six list-span fields
  * confidence: high
  * matchable: YES -- mechanical: no Task 24 compiler-barrier class detected; evidence: Result summary
  * risks    : a non-NULL list triggers all three removal calls even when their
  *            recorded span count is zero
  *
- * ## REMOVES ONE SLOT FROM ALL RECORDED MATERIAL BUCKETS
+ * ## DETACHES ONE POINT LIGHT FROM ALL RECORDED GEOMETRY
  */
-void materialOverrideFlushPendingBuckets_Metropolis(int slot)
+void DetachPointLight_Metropolis(int slot)
 {
-    MaterialOverrideMeta *meta = &((MaterialOverrideMeta *)D_262B80)[slot];
+    PointLightMeta *meta = &((PointLightMeta *)D_262B80)[slot];
     short *begin;
     short *end;
     int view;
 
-    if (meta->bucketList == 0)
+    if (meta->objectIndexList == 0)
         return;
 
-    begin = meta->bucketList + meta->terrainInstanceStart;
-    end = begin + meta->terrainInstanceCount;
-    gfxRemoveMaterialFromTerrainInstanceBuckets_Metropolis(begin, end, slot);
+    begin = meta->objectIndexList + meta->tieStart;
+    end = begin + meta->tieCount;
+    TieDetachPointLight_Metropolis(begin, end, slot);
 
     for (view = 1; view < *D_2412A0; ++view) {
-        short *bucket = meta->bucketList + meta->terrainInstanceStart;
+        short *bucket = meta->objectIndexList + meta->tieStart;
         int item;
 
-        for (item = 0; item < meta->terrainInstanceCount; ++item) {
+        for (item = 0; item < meta->tieCount; ++item) {
             int bucketOffset = bucket[item] * 0x20;
             *(unsigned short *)(D_2490B8[view] + bucketOffset + 0x1a) =
                 *(unsigned short *)(D_249064 + bucketOffset + 0x1a);
         }
     }
 
-    begin = meta->bucketList + meta->worldStart;
-    end = begin + meta->worldCount;
-    meta->terrainInstanceStart = 0;
-    meta->terrainInstanceCount = 0;
-    gfxRemoveMaterialFromWorldBuckets_Metropolis(begin, end, slot);
+    begin = meta->objectIndexList + meta->shrubStart;
+    end = begin + meta->shrubCount;
+    meta->tieStart = 0;
+    meta->tieCount = 0;
+    ShrubDetachPointLight_Metropolis(begin, end, slot);
 
-    begin = meta->bucketList + meta->terrainStart;
-    end = begin + meta->terrainCount;
-    meta->worldStart = 0;
-    meta->worldCount = 0;
-    gfxRemoveMaterialFromTerrainBuckets_Metropolis(begin, end, slot);
-    meta->terrainCount = 0;
-    meta->terrainStart = 0;
+    begin = meta->objectIndexList + meta->tfragStart;
+    end = begin + meta->tfragCount;
+    meta->shrubStart = 0;
+    meta->shrubCount = 0;
+    TfragDetachPointLight_Metropolis(begin, end, slot);
+    meta->tfragCount = 0;
+    meta->tfragStart = 0;
 }

@@ -80,6 +80,7 @@ PROFILE_CFLAGS = {
     "shared": SHARED_CFLAGS,
     "o1": O1_CFLAGS,
     "g0": G0_CFLAGS,
+    "opt_stack": G0_CFLAGS,
     "packed_frame": PACKED_FRAME_CFLAGS,
 }
 PROFILE_MARKER_RE = re.compile(r"shelf-compile-profile:\s*(\w+)")

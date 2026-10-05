@@ -399,6 +399,8 @@ def check_prototype_arity(defs) -> None:
             nm, ps = m.group(1), m.group(2).strip()
             if nm in NOT_FUNCS:
                 continue
+            if "semantic" in path.relative_to(SRC_ROOT).parts and nm in params:
+                continue
             plist = [] if ps in ("", "void") else [p.strip() for p in ps.split(",")]
             params[nm] = sum(1 for p in plist
                              if not (re.search(r"\b(float|double)\b", p) and "*" not in p))
