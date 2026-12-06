@@ -1,0 +1,1 @@
+int playerIsLookCameraDisabledRemote_Metropolis(void) { return 0; }

@@ -1,0 +1,1 @@
+void ammoPickupGuberUpdateNoOp_Metropolis(void) { }

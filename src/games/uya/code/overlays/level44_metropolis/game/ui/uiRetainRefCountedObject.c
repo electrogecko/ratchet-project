@@ -1,0 +1,1 @@
+void uiRetainRefCountedObject_Metropolis(int *p) { (*p)++; }

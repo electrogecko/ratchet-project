@@ -1,0 +1,10 @@
+void mode10UpdateNoop_Metropolis(void) {}
+void mode10EnterNoop_Metropolis(void) {}
+void mode10ExitNoop_Metropolis(void) {}
+void mode11UpdateNoop_Metropolis(void) {}
+void mode10Or11RenderTailNoop_Metropolis(void) {}
+void mode12UpdateNoop_Metropolis(void) {}
+void mode11ExitNoop_Metropolis(void) {}
+void mode12ExitNoop_Metropolis(void) {}
+void mode11EnterNoop_Metropolis(void) {}
+void mode12EnterNoop_Metropolis(void) {}

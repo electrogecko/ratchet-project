@@ -1,0 +1,1 @@
+int ammoPickupSkipsWeaponGrant_Metropolis(void *pickup) { return 1; }

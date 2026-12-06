@@ -1,0 +1,1 @@
+int uiGetPreloadedImageMenuSelection_Metropolis(int *p) { return p[1] + p[2]; }
