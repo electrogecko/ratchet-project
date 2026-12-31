@@ -229,7 +229,7 @@ void *vaGetFilteredDamagerGuberObject_Metropolis(void *moby)
 ;
 
 /* vaFindPlayerByShortIdOrdinal  25 instructions
- * contract : (short shortId, int ordinal) -> void *
+ * contract : (int shortId, int ordinal) -> void *
  * confidence: high
  * matchable: YES -- mechanical: no Task 24 compiler-barrier class detected; evidence: Result summary
  * risks    : none
@@ -252,7 +252,7 @@ void *vaGetFilteredDamagerGuberObject_Metropolis(void *moby)
  * A null setup returns 0 early. A matching index whose pointer-array slot is null is
  * returned as-is.
  */
-void *vaFindPlayerByShortIdOrdinal_Metropolis(short shortId, int ordinal)
+void *vaFindPlayerByShortIdOrdinal_Metropolis(int shortId, int ordinal)
 ;
 
 /* vaMobyGetDamageFunc  22 instructions

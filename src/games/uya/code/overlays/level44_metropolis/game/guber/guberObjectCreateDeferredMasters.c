@@ -12,7 +12,7 @@ typedef struct Guber {
 extern int D_00249A70;
 extern int D_00249A74;
 extern Guber* D_002494C0[8];
-void vaCreateMaster_Metropolis(Guber*, int);
+extern struct Master *vaCreateMaster_Metropolis(void *, int);
 void guberObjectCreateDeferredMasters_Metropolis(void) {
     int i;
     if (D_00249A70 != D_00249A74) {

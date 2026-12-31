@@ -13,7 +13,7 @@ extern void guiTextWidgetCopyString_Metropolis(void *widget, void *a, void *b, v
 extern int vaAddFrameToContainer_Metropolis(int containerId, int childId);
 extern void *uiInitEngineState_Metropolis(void);
 extern void *uiGetEngineCurrentGroupHandle_Metropolis(void *engine);
-extern void vaClearLayer_Metropolis(void *group, int layerId);
+extern int vaClearLayer_Metropolis(void *group, int layerId);
 
 extern int g_partColorDecayRate;        /* 0x2436b8 */
 extern char *g_uiMsgTable;              /* 0x248340 */

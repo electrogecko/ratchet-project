@@ -31,17 +31,3 @@ void fontPrintWindowScaled_Metropolis(
         scale, scale, window, color, text, maxLength,
         sentinelFlags, fontContext);
 }
-
-/* fontPrintWindowListWrapper_Metropolis  11 instructions
- * contract : sign-extend texture id and shift two stack outputs into callee lanes seven/eight
- * confidence: high -- all register and stack lanes are proven by objdump
- * matchable: YES -- mechanical: no Task 24 compiler-barrier class detected; evidence: Result summary
- * risks    : two incoming integer lanes are intentionally discarded; retail saves ra by qword
- *
- * ## NORMALIZES THE TEXTURE ID AND REPACKS THE LIST PRINTER ABI
- */
-void fontPrintWindowListWrapper_Metropolis(
-    float scale, void *window, const void *items, int itemCount,
-    int selectedIndex, unsigned int textureId, const void *fontData,
-    int unusedLane6, int unusedLane7, int *outWidth, int *outHeight)
-;

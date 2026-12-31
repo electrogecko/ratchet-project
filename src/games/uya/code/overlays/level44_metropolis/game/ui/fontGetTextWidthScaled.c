@@ -1,1 +1,6 @@
-void fontGetTextWidthScaled_Metropolis(void) { vaGetTextWidthFunc_Metropolis(); }
+extern int vaGetTextWidthFunc_Metropolis(float scale, const void *text, int maxLength);
+
+int fontGetTextWidthScaled_Metropolis(float scale, const void *text, int maxLength)
+{
+    return vaGetTextWidthFunc_Metropolis(scale, text, maxLength);
+}

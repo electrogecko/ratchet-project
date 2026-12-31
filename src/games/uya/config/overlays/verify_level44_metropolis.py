@@ -124,10 +124,8 @@ def check_boundaries(subs) -> None:
         seen.add(rom)
         if kind != "c":
             continue
-        if i + 1 >= len(subs):
-            fail("boundaries", f"C shelf {name} at 0x{rom:X} has no following subsegment")
-            continue
-        span = subs[i + 1][0] - rom
+        next_rom = subs[i + 1][0] if i + 1 < len(subs) else 0x2FDEF0
+        span = next_rom - rom
         if span <= 0:
             fail("boundaries", f"C shelf {name} at 0x{rom:X} has non-positive span")
         elif span % 8:

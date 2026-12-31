@@ -4,7 +4,7 @@ typedef int s32;
 
 extern s32 D_1A5E50[];
 extern s32 guberMobyShouldAcceptMasterMessage_Metropolis(u8 *moby, s32 a1, s32 a2);
-extern void vaCreateMaster_Metropolis(u8 *moby, s32 a1);
+extern struct Master *vaCreateMaster_Metropolis(void *, int);
 
 void guberMobyApplyMasterGrant_Metropolis(u8 *moby, u8 a1, u8 a2) {
     if (guberMobyShouldAcceptMasterMessage_Metropolis(moby, a1, a2) != 0) {
